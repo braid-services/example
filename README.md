@@ -96,7 +96,7 @@ To update to the latest braid, as CI's weekly upgrade job does:
 ```sh
 go get braid.services/proc@main braid.services/actor@main braid.services/protoc-gen-braid@main
 go mod tidy
-cp "$(go list -m -f '{{.Dir}}' braid.services/protoc-gen-braid)/proto/braid/v1/options.proto" third_party/braid/v1/
+cp -f "$(go list -m -f '{{.Dir}}' braid.services/protoc-gen-braid)/proto/braid/v1/options.proto" third_party/braid/v1/
 go run github.com/bufbuild/buf/cmd/buf@v1.76.0 generate
 ```
 

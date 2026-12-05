@@ -75,7 +75,7 @@ jobs:
         run: |
           go get braid.services/proc@main braid.services/actor@main braid.services/protoc-gen-braid@main
           go mod tidy
-          cp "$(go list -m -f '{{.Dir}}' braid.services/protoc-gen-braid)/proto/braid/v1/options.proto" third_party/braid/v1/
+          cp -f "$(go list -m -f '{{.Dir}}' braid.services/protoc-gen-braid)/proto/braid/v1/options.proto" third_party/braid/v1/
           buf generate
           git diff --stat
       - run: go vet ./...
