@@ -1,0 +1,10 @@
+version: v2
+inputs:
+  - directory: proto
+plugins:
+  - local: ["go", "tool", "protoc-gen-go"]
+    out: .
+    opt: module=github.com/braid-services/example
+  - local: ["go", "tool", "protoc-gen-braid"]
+    out: .
+    opt: module=github.com/braid-services/example

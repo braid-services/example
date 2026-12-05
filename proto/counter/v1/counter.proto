@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package counter.v1;
+
+import "braid/v1/options.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/braid-services/example/gen/counter/v1;counterv1";
+
+// Number is what the counter adds to its total.
+message Number {
+  int64 n = 1;
+}
+
+// Total is the counter's running total.
+message Total {
+  int64 n = 1;
+}
+
+// Counter keeps a running total, registered as
+// "counter" on its node.
+service Counter {
+  option (braid.v1.process) = {name: "counter"};
+  // Add adds n to the total, and nothing answers. A
+  // negative n fails the counter, and its supervisor
+  // starts a fresh one, from 0.
+  rpc Add(Number) returns (google.protobuf.Empty) {
+    option (braid.v1.send) = true;
+  }
+  // Sum adds n, and answers with the new total.
+  rpc Sum(Number) returns (Total);
+}
