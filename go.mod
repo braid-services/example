@@ -4,7 +4,7 @@ go 1.27.1
 
 require (
 	braid.services/actor v0.0.0-20261205054926-02ef3370faaf
-	braid.services/proc v0.0.0-20261205043108-d07da5cd4aec
+	braid.services/proc v0.1.0
 	braid.services/protoc-gen-braid v0.0.0-20261205055728-2213b9de5d87
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12

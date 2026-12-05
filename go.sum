@@ -1,7 +1,7 @@
 braid.services/actor v0.0.0-20261205054926-02ef3370faaf h1:EWO/0ELFqDBlcGdlw5TJI4pBIDS/tJFiutBj4wyUw+Y=
 braid.services/actor v0.0.0-20261205054926-02ef3370faaf/go.mod h1:gCnDhr8Ro2KouRXWE4Yik5MEp/qo0wqpp9AF2JWv2K8=
-braid.services/proc v0.0.0-20261205043108-d07da5cd4aec h1:21ZHudHbOhUgK/EIjokdPLqjPRQyqXBWd84I+ZClweA=
-braid.services/proc v0.0.0-20261205043108-d07da5cd4aec/go.mod h1:obPxtAm5dQwC0JWLKAbhBnnK0596ed+XrTBn/NrRjhs=
+braid.services/proc v0.1.0 h1:cSsmQ6baAzPrc43143mJmCCoCs1gL60zEpSP21g0WFY=
+braid.services/proc v0.1.0/go.mod h1:obPxtAm5dQwC0JWLKAbhBnnK0596ed+XrTBn/NrRjhs=
 braid.services/protoc-gen-braid v0.0.0-20261205055728-2213b9de5d87 h1:2ushkTCQ4wI8FdiBvedDotgl5xUC+xVfwjpecKtQH3M=
 braid.services/protoc-gen-braid v0.0.0-20261205055728-2213b9de5d87/go.mod h1:rJRbf/9/XbD+9LCmEU7mGLgYzQ7DkfmWNRzG6o3LYgo=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=
