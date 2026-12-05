@@ -24,9 +24,10 @@ finding for those repositories, not something to work around.
   print are checked by running them, both nodes up, and
   `example_test.go` does the same steps; a change to one changes the
   other.
-- **The site quotes it.** braid.services's front page shows the contract
-  and code of this repository (`site/src/content/contract-*.txt`); a
-  change to them changes the site in step.
+- **The site quotes it.** braid.services's front page shows this
+  repository's contract, the proto from `message Number` on
+  (`site/src/content/contract-counter.proto.txt`), and links here for the
+  Go; a change to the proto changes the site in step.
 - **Comments are short**, and **review every change** with the gate and
   the `code-review` skill before committing, as in the other braid
   repositories. Invoke `modern-go-guidelines:use-modern-go` before
