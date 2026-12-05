@@ -9,7 +9,7 @@ Go for it. The counter runs as an [actor](https://braid.services/actor)
 under a supervisor on the `worker` node. The `web` node calls it over
 gRPC with [proc](https://braid.services/proc) and serves it over HTTP.
 
-`go.mod` requires proc, actor and protoc-gen-braid at v0.1.0.
+`go.mod` requires the releases of proc, actor and protoc-gen-braid.
 
 ## Run it
 

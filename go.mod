@@ -3,7 +3,7 @@ module github.com/braid-services/example
 go 1.27.1
 
 require (
-	braid.services/actor v0.1.0
+	braid.services/actor v0.1.1
 	braid.services/proc v0.1.0
 	braid.services/protoc-gen-braid v0.1.0
 	google.golang.org/grpc v1.85.0
