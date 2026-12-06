@@ -11,7 +11,6 @@ import (
 	"log"
 	"log/slog"
 	"net"
-	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -19,6 +18,7 @@ import (
 
 	"braid.services/proc"
 
+	counterv1 "github.com/braid-services/example/gen/counter/v1"
 	"github.com/braid-services/example/internal/api"
 	"github.com/braid-services/example/internal/node"
 )
@@ -35,7 +35,13 @@ func main() {
 func run(addrs proc.StaticResolver, httpAddr string) error {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	// A second signal ends the program at once.
+	context.AfterFunc(ctx, cancel)
 	lis, err := net.Listen("tcp", addrs["web"])
+	if err != nil {
+		return err
+	}
+	httpLis, err := net.Listen("tcp", httpAddr)
 	if err != nil {
 		return err
 	}
@@ -43,21 +49,10 @@ func run(addrs proc.StaticResolver, httpAddr string) error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Addr: httpAddr, Handler: api.Handler(web), ReadHeaderTimeout: 5 * time.Second}
-	served := make(chan error, 1)
-	go func() { served <- srv.ListenAndServe() }()
-	slog.Info("web: serving the counter", "http", httpAddr, "grpc", lis.Addr().String())
-	select {
-	case <-ctx.Done():
-	case err := <-served:
-		return errors.Join(err, stop(context.Background()))
-	}
-	return errors.Join(within(5*time.Second, srv.Shutdown), within(5*time.Second, stop))
-}
-
-// within runs f with a context that ends after d.
-func within(d time.Duration, f func(context.Context) error) error {
-	ctx, cancel := context.WithTimeout(context.Background(), d)
+	slog.Info("web: serving the counter", "http", httpLis.Addr().String(), "grpc", lis.Addr().String())
+	// The counter is on another node: its address names worker.
+	err = api.Serve(ctx, httpLis, api.Handler(web, counterv1.CounterAt("worker")))
+	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	return f(ctx)
+	return errors.Join(err, stop(ctx))
 }

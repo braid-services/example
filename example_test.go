@@ -15,13 +15,25 @@ import (
 
 	"braid.services/proc"
 
+	counterv1 "github.com/braid-services/example/gen/counter/v1"
 	"github.com/braid-services/example/internal/api"
 	"github.com/braid-services/example/internal/counter"
 	"github.com/braid-services/example/internal/node"
 )
 
-// The README's walk-through: two nodes over gRPC on loopback, as the
-// commands start them, and the web node's HTTP front, as curl calls it.
+// stopped stops a node of the test when the test ends.
+func stopped(t *testing.T, name string, stop func(context.Context) error) {
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := stop(ctx); err != nil {
+			t.Errorf("stopping %s: %v", name, err)
+		}
+	})
+}
+
+// The README's walk-through on two nodes over gRPC on loopback, as
+// cmd/worker and cmd/web start them.
 func TestCounterAcrossNodes(t *testing.T) {
 	listeners, addrs := map[string]net.Listener{}, proc.StaticResolver{}
 	for _, name := range []string{"worker", "web"} {
@@ -36,20 +48,34 @@ func TestCounterAcrossNodes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		t.Cleanup(func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-			if err := stop(ctx); err != nil {
-				t.Errorf("stopping %s: %v", name, err)
-			}
-		})
+		stopped(t, name, stop)
 		return n
 	}
 	worker, web := start("worker"), start("web")
 	if err := counter.Start(worker); err != nil {
 		t.Fatal(err)
 	}
-	front := httptest.NewServer(api.Handler(web))
+	walk(t, api.Handler(web, counterv1.CounterAt("worker")))
+}
+
+// The same walk-through on one node, as cmd/app starts it: the counter and
+// its front are the code of the two-node test, and only the address differs.
+func TestCounterInOneProgram(t *testing.T) {
+	app, stop, err := node.Alone(t.Context(), "app")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stopped(t, "app", stop)
+	if err := counter.Start(app); err != nil {
+		t.Fatal(err)
+	}
+	walk(t, api.Handler(app, counterv1.CounterAt("app")))
+}
+
+// walk takes the README's curl steps against the HTTP front h.
+func walk(t *testing.T, h http.Handler) {
+	t.Helper()
+	front := httptest.NewServer(h)
 	t.Cleanup(front.Close)
 
 	post := func(path, n string) (int, string) {

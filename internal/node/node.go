@@ -1,4 +1,4 @@
-// Package node starts a braid node on a gRPC server of its own.
+// Package node starts a braid node: on a gRPC server of its own, or alone.
 package node
 
 import (
@@ -23,6 +23,21 @@ func Addrs() func() proc.StaticResolver {
 	return func() proc.StaticResolver {
 		return proc.StaticResolver{"worker": *worker, "web": *web}
 	}
+}
+
+// Alone runs the node name with no gRPC server and no peers, for a program
+// that is the whole cluster: what its processes send each other is handed
+// over in memory. stop stops the node.
+func Alone(ctx context.Context, name string) (n *proc.Node, stop func(context.Context) error, err error) {
+	// Admit is required, though no node reaches one that is on no server.
+	n, err = proc.NewNode(proc.Config{Name: name, Resolver: proc.StaticResolver{}, Admit: proc.AdmitAll})
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := n.Start(ctx); err != nil {
+		return nil, nil, errors.Join(err, n.Stop(context.WithoutCancel(ctx)))
+	}
+	return n, n.Stop, nil
 }
 
 // Start runs the node name on a gRPC server of its own, serving lis, with

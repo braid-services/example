@@ -1,5 +1,5 @@
-// Package counter is the worker node's side: the counter, an actor that
-// implements its contract, and the supervisor that runs it.
+// Package counter is the counter, an actor that implements its contract,
+// and the supervisor that runs it.
 package counter
 
 import (
@@ -47,10 +47,10 @@ func (c *Counter) Sum(_ *proc.Process[proto.Message], _ proc.Msg[proto.Message],
 	return &counterv1.Total{N: c.total}, nil
 }
 
-// Start starts the counter on worker, under the name "counter", with a
+// Start starts the counter on n, under the name "counter", with a
 // supervisor that starts a fresh one, from 0, each time it fails.
-func Start(worker *proc.Node) error {
-	_, err := actor.Supervise(worker, actor.Spec{
+func Start(n *proc.Node) error {
+	_, err := actor.Supervise(n, actor.Spec{
 		Strategy: actor.OneForOne,
 		Children: []actor.ChildSpec{
 			counterv1.CounterChild(func() *Counter { return &Counter{} }),

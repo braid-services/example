@@ -33,6 +33,8 @@ func main() {
 func run(addrs proc.StaticResolver) error {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	// A second signal ends the program at once.
+	context.AfterFunc(ctx, cancel)
 	lis, err := net.Listen("tcp", addrs["worker"])
 	if err != nil {
 		return err
