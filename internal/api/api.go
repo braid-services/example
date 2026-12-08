@@ -10,24 +10,22 @@ import (
 	"strconv"
 	"time"
 
-	"braid.services/proc"
-
 	counterv1 "github.com/braid-services/example/gen/counter/v1"
 )
 
-// Handler serves counter from the node from: POST /add sends it the form
-// value n, and POST /sum calls it with n and writes the total it answers.
-// The address says where the counter runs: on from itself, or on another
-// node, over gRPC. What the counter or the link to its node fails with is
-// answered 502, and a request that takes over 5s 503.
-func Handler(from *proc.Node, counter counterv1.CounterAddr) http.Handler {
+// Handler serves counter: POST /add sends it the form value n, and POST
+// /sum calls it with n and writes the total it answers. The stub says where
+// the counter runs, on the node it calls from or on another, over gRPC.
+// What the counter or the link to its node fails with is answered 502, and
+// a request that takes over 5s 503.
+func Handler(counter counterv1.CounterStub) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /add", func(w http.ResponseWriter, r *http.Request) {
 		n, ok := number(w, r)
 		if !ok {
 			return
 		}
-		if err := counter.Add(r.Context(), from, n); err != nil {
+		if err := counter.Add(r.Context(), n); err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
 			return
 		}
@@ -38,7 +36,7 @@ func Handler(from *proc.Node, counter counterv1.CounterAddr) http.Handler {
 		if !ok {
 			return
 		}
-		total, err := counter.Sum(r.Context(), from, n)
+		total, err := counter.Sum(r.Context(), n)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
 			return

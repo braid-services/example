@@ -55,7 +55,7 @@ func TestCounterAcrossNodes(t *testing.T) {
 	if err := counter.Start(worker); err != nil {
 		t.Fatal(err)
 	}
-	walk(t, api.Handler(web, counterv1.CounterAt("worker")))
+	walk(t, api.Handler(counterv1.CounterAt("worker").From(web)))
 }
 
 // The same walk-through on one node, as cmd/app starts it: the counter and
@@ -69,7 +69,7 @@ func TestCounterInOneProgram(t *testing.T) {
 	if err := counter.Start(app); err != nil {
 		t.Fatal(err)
 	}
-	walk(t, api.Handler(app, counterv1.CounterAt("app")))
+	walk(t, api.Handler(counterv1.CounterAt("app").From(app)))
 }
 
 // walk takes the README's curl steps against the HTTP front h.

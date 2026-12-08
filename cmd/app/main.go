@@ -50,7 +50,7 @@ func run(httpAddr string) error {
 	}
 	slog.Info("app: the counter runs, and is served", "http", lis.Addr().String())
 	// The counter is on this node: its address names app.
-	err = api.Serve(ctx, lis, api.Handler(app, counterv1.CounterAt("app")))
+	err = api.Serve(ctx, lis, api.Handler(counterv1.CounterAt("app").From(app)))
 	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	return errors.Join(err, stop(ctx))

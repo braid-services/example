@@ -46,27 +46,49 @@ func (c CounterAddr) Sum(ctx context.Context, from proc.Caller, req *Number) (*T
 	return c.Call[*Total](ctx, from, req)
 }
 
+// CounterStub is an address bound to the node or process its calls and sends
+// are made as: CounterAddr's methods, without from.
+type CounterStub struct {
+	addr CounterAddr
+	from proc.Caller
+}
+
+// From binds c to from, the node or process its calls and sends are made as.
+func (c CounterAddr) From(from proc.Caller) CounterStub {
+	return CounterStub{c, from}
+}
+
+// Add is CounterAddr.Add, from the stub's node or process.
+func (c CounterStub) Add(ctx context.Context, req *Number) error {
+	return c.addr.Add(ctx, c.from, req)
+}
+
+// Sum is CounterAddr.Sum, from the stub's node or process.
+func (c CounterStub) Sum(ctx context.Context, req *Number) (*Total, error) {
+	return c.addr.Sum(ctx, c.from, req)
+}
+
 // CounterHandler is what a process of the Counter service does with what it is
 // sent: a method per call, whose result is the reply, as actor.CallHandler's
-// is, and one per send; and the actor's Init, Terminate, HandleDown and
-// HandleExited, so that one of another signature does not compile. RunCounter
-// and CounterChild run it as an actor; UnimplementedCounterHandler answers for the
-// methods an implementation leaves out.
+// is, and one per send, each given the message's context; and the actor's
+// Init, Terminate, HandleDown and HandleExited, so that one of another
+// signature does not compile. RunCounter and CounterChild run it as an actor;
+// UnimplementedCounterHandler answers for the methods an implementation leaves out.
 type CounterHandler interface {
-	Add(p *proc.Process[proto.Message], m proc.Msg[proto.Message], req *Number) error
-	Sum(p *proc.Process[proto.Message], m proc.Msg[proto.Message], req *Number) (*Total, error)
-	actor.Initializer[proto.Message]
-	actor.Terminator[proto.Message]
-	actor.DownHandler[proto.Message]
-	actor.ExitedHandler[proto.Message]
+	Add(ctx context.Context, req *Number) error
+	Sum(ctx context.Context, req *Number) (*Total, error)
+	actor.Initializer
+	actor.Terminator
+	actor.DownHandler
+	actor.ExitedHandler
 }
 
 // handleCounterCall answers a call to a process of the Counter service through s;
 // a call of another type is answered proc.ErrType.
-func handleCounterCall(s CounterHandler, p *proc.Process[proto.Message], m proc.Msg[proto.Message]) (proto.Message, error) {
-	switch req := m.Body.(type) {
+func handleCounterCall(s CounterHandler, ctx context.Context, m proto.Message) (proto.Message, error) {
+	switch req := m.(type) {
 	case *Number:
-		return s.Sum(p, m, req)
+		return s.Sum(ctx, req)
 	}
 	return nil, proc.ErrType
 }
@@ -75,12 +97,12 @@ func handleCounterCall(s CounterHandler, p *proc.Process[proto.Message], m proc.
 // a message of another type is logged and dropped, as actor.CallsOnly drops
 // one. A message the process is sent other than through its address is
 // declared as a send too.
-func handleCounterMessage(s CounterHandler, p *proc.Process[proto.Message], m proc.Msg[proto.Message]) error {
-	switch req := m.Body.(type) {
+func handleCounterMessage(s CounterHandler, ctx context.Context, m proto.Message) error {
+	switch req := m.(type) {
 	case *Number:
-		return s.Add(p, m, req)
+		return s.Add(ctx, req)
 	}
-	p.Log().Warn("counter: dropped a message that is not one of its sends", "from", m.From, "type", proto.MessageName(m.Body))
+	actor.Log(ctx).Warn("counter: dropped a message that is not one of its sends", "from", proc.Sender(ctx), "type", proto.MessageName(m))
 	return nil
 }
 
@@ -91,26 +113,22 @@ func handleCounterMessage(s CounterHandler, p *proc.Process[proto.Message], m pr
 // every start.
 type UnimplementedCounterHandler struct{}
 
-func (UnimplementedCounterHandler) Add(p *proc.Process[proto.Message], m proc.Msg[proto.Message], req *Number) error {
-	p.Log().Warn("counter: dropped Add, which is not implemented", "from", m.From)
+func (UnimplementedCounterHandler) Add(ctx context.Context, _ *Number) error {
+	actor.Log(ctx).Warn("counter: dropped Add, which is not implemented", "from", proc.Sender(ctx))
 	return nil
 }
 
-func (UnimplementedCounterHandler) Sum(*proc.Process[proto.Message], proc.Msg[proto.Message], *Number) (*Total, error) {
+func (UnimplementedCounterHandler) Sum(context.Context, *Number) (*Total, error) {
 	return nil, proc.ErrType
 }
 
-func (UnimplementedCounterHandler) Init(*proc.Process[proto.Message]) error { return nil }
+func (UnimplementedCounterHandler) Init(context.Context) error { return nil }
 
-func (UnimplementedCounterHandler) Terminate(*proc.Process[proto.Message], error) {}
+func (UnimplementedCounterHandler) Terminate(context.Context, error) {}
 
-func (UnimplementedCounterHandler) HandleDown(*proc.Process[proto.Message], proc.Down) error {
-	return nil
-}
+func (UnimplementedCounterHandler) HandleDown(context.Context, proc.Down) error { return nil }
 
-func (UnimplementedCounterHandler) HandleExited(*proc.Process[proto.Message], proc.Exited) error {
-	return nil
-}
+func (UnimplementedCounterHandler) HandleExited(context.Context, proc.Exited) error { return nil }
 
 // RunCounter runs h as an actor of the Counter service, for Node.Spawn,
 // Process.Spawn or Process.SpawnMonitor: its calls and sends go to h's

@@ -51,7 +51,7 @@ func run(addrs proc.StaticResolver, httpAddr string) error {
 	}
 	slog.Info("web: serving the counter", "http", httpLis.Addr().String(), "grpc", lis.Addr().String())
 	// The counter is on another node: its address names worker.
-	err = api.Serve(ctx, httpLis, api.Handler(web, counterv1.CounterAt("worker")))
+	err = api.Serve(ctx, httpLis, api.Handler(counterv1.CounterAt("worker").From(web)))
 	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	return errors.Join(err, stop(ctx))
