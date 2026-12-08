@@ -3,10 +3,9 @@ module github.com/braid-services/example
 go 1.27.1
 
 require (
-	braid.services/actor v0.2.0
-	braid.services/proc v0.2.1
-	braid.services/protoc-gen-braid v0.2.0
-	google.golang.org/grpc v1.85.0
+	braid.services/actor v0.3.0
+	braid.services/proc v0.3.0
+	braid.services/protoc-gen-braid v0.3.0
 	google.golang.org/protobuf v1.36.12
 )
 
@@ -15,6 +14,7 @@ require (
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260817212433-ac3dfec99bb1 // indirect
+	google.golang.org/grpc v1.85.0 // indirect
 )
 
 tool (
