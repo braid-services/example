@@ -17,7 +17,7 @@ address differs.
 
 ## Run it
 
-You need Go 1.27. The whole example is one program:
+You need Go 1.27.5 or later. The whole example is one program:
 
 ```sh
 git clone https://github.com/braid-services/example

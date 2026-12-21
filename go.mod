@@ -1,11 +1,11 @@
 module github.com/braid-services/example
 
-go 1.27.1
+go 1.27.5
 
 require (
-	braid.services/actor v0.6.0
-	braid.services/proc v0.6.0
-	braid.services/protoc-gen-braid v0.6.0
+	braid.services/actor v0.7.0
+	braid.services/proc v0.7.0
+	braid.services/protoc-gen-braid v0.7.0
 	google.golang.org/protobuf v1.36.12
 )
 
